@@ -2,6 +2,7 @@
 from collections import defaultdict, deque
 import hashlib
 import os
+import threading
 import time
 
 
@@ -9,19 +10,24 @@ LIMIT_PER_MINUTE = 20
 WINDOW_SECONDS = 60.0
 REQUIRED_SECRETS = ("GOOGLE_API_KEY",)
 SEEN = defaultdict(deque)
+_LOCK = threading.Lock()
 
 
 def allow(user_id: str | None, *, now: float | None = None) -> bool:
     """Allow at most LIMIT_PER_MINUTE requests per trusted launcher identity."""
     identity = hashlib.sha256((user_id or "local").encode("utf-8")).hexdigest()
     moment = time.monotonic() if now is None else now
-    requests = SEEN[identity]
-    while requests and moment - requests[0] >= WINDOW_SECONDS:
-        requests.popleft()
-    if len(requests) >= LIMIT_PER_MINUTE:
-        return False
-    requests.append(moment)
-    return True
+    with _LOCK:
+        for key, requests in list(SEEN.items()):
+            while requests and moment - requests[0] >= WINDOW_SECONDS:
+                requests.popleft()
+            if not requests:
+                del SEEN[key]
+        requests = SEEN[identity]
+        if len(requests) >= LIMIT_PER_MINUTE:
+            return False
+        requests.append(moment)
+        return True
 
 
 def check_secrets(required: tuple[str, ...] = REQUIRED_SECRETS) -> None:
