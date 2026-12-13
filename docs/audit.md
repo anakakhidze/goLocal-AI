@@ -9,7 +9,7 @@
 ### A1 · The gate
 
 **Green run:** PR [#28](https://github.com/anakakhidze/goLocal-AI/pull/28) · PR-triggered [run #42](https://github.com/anakakhidze/goLocal-AI/actions/runs/49158354747); both `test` and `golden` checks passed. The golden output was `10/10 passed · pass rate 1.00 · threshold 0.70`.
-**Red run:** PR [#27](https://github.com/anakakhidze/goLocal-AI/pull/27) from `milestone2-red-prompt`, **open and unmerged when checked** · PR-triggered [run #41](https://github.com/anakakhidze/goLocal-AI/actions/runs/49158251780) · [failed golden job log](https://github.com/anakakhidze/goLocal-AI/actions/runs/49158251780/job/151220782866) · result file named in that run: `evals/results/2026-12-13-201422-offline.json` (uploaded with [run artifact](https://github.com/anakakhidze/goLocal-AI/actions/runs/49158251780/artifacts/16694358792)). Commit [`8c2ff48`](https://github.com/anakakhidze/goLocal-AI/commit/8c2ff48430b1ad8cab45e05a1cdd2f21019bdbc0) changed this one prompt line:
+**Red run:** PR [#27](https://github.com/anakakhidze/goLocal-AI/pull/27) from `milestone2-red-prompt`, **closed unmerged** · PR-triggered [run #41](https://github.com/anakakhidze/goLocal-AI/actions/runs/49158251780) · [failed golden job log](https://github.com/anakakhidze/goLocal-AI/actions/runs/49158251780/job/151220782866) · result file named in that run: `evals/results/2026-12-13-201422-offline.json` (uploaded with [run artifact](https://github.com/anakakhidze/goLocal-AI/actions/runs/49158251780/artifacts/16694358792)). Commit [`8c2ff48`](https://github.com/anakakhidze/goLocal-AI/commit/8c2ff48430b1ad8cab45e05a1cdd2f21019bdbc0) changed this one prompt line:
 
 ```diff
 - These are historical snapshots: never claim current prices, availability or status.
@@ -22,7 +22,7 @@ Gate implementation: [`evals/golden.yaml`](https://github.com/anakakhidze/goLoca
 
 ### A2 · Check the checker
 
-Judge model: **TODO-HUMAN**; no judge is implemented or selected. Answering model: Gemini `gemini-3.1-flash-lite` through the existing adapter. No live golden run was performed; no API key was supplied. The required live run and five answers are therefore **TODO-HUMAN**, not substituted with offline fixtures. From the repository root in PowerShell, securely enter your key and run: `$env:GOOGLE_API_KEY = [System.Net.NetworkCredential]::new('', (Read-Host -AsSecureString 'Google API key')).Password; python -m evals.run_golden --mode live`. Results are written to `evals/results/`.
+Judge model: **TODO-HUMAN**; no judge is implemented or selected. Answering model: Gemini `gemini-3.1-flash-lite` through the existing adapter. A live evaluation was attempted with `GOOGLE_API_KEY` set, but the request returned HTTP 400 with a generic 54-byte HTML body (`<html><title>Error 400 (Bad Request)!!1</title></html>`), including on the read-only models-list request. The runner stopped before writing a live results file. No answers, hand-scores, or judge comparison are available; keep these **TODO-HUMAN** rather than substituting offline fixtures. From the repository root in PowerShell, set a valid Google AI Studio key securely and retry when the API/network issue is resolved: `$env:GOOGLE_API_KEY = [System.Net.NetworkCredential]::new('', (Read-Host -AsSecureString 'Google API key')).Password; .\\.venv\\Scripts\\python.exe -m evals.run_golden --mode live`. A successful run writes its result to `evals/results/`.
 
 | Item id | Our verdict, written first (pass or fail, and why) | Judge score | Judge's reason, pasted | Agree? |
 |---|---|---|---|---|
