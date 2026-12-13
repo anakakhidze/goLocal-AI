@@ -94,7 +94,10 @@ def test_error_is_returned_to_model_and_native_reasoning_is_preserved():
             return {"content": None, "provider_content": native, "tool_calls": [
                 {"id": "c1", "name": "get_event_details", "arguments": '{"event_id":"../bad"}'}]}
         assert messages[-2]["provider_content"] == native
-        assert json.loads(messages[-1]["content"])["error_code"] == "invalid_arguments"
+        tool_content = messages[-1]["content"]
+        assert tool_content.startswith("<<<UNTRUSTED_DATA>>>\n")
+        tool_content = tool_content[len("<<<UNTRUSTED_DATA>>>\n"):-len("\n<<<END_UNTRUSTED_DATA>>>")]
+        assert json.loads(tool_content)["error_code"] == "invalid_arguments"
         return {"content": "Please select an ID from list_events.", "tool_calls": []}
     assert act("details please", llm=model)["status"] == "answered"
     assert len(requests) == 2

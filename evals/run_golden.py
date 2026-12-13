@@ -37,7 +37,12 @@ def _offline_llm(item: dict[str, Any]):
                 "tool_calls": [],
             }
 
-        outcomes = [json.loads(message["content"]) for message in tool_messages]
+        outcomes = []
+        for message in tool_messages:
+            content = message["content"]
+            if content.startswith("<<<UNTRUSTED_DATA>>>\n") and content.endswith("\n<<<END_UNTRUSTED_DATA>>>"):
+                content = content[len("<<<UNTRUSTED_DATA>>>\n"):-len("\n<<<END_UNTRUSTED_DATA>>>")]
+            outcomes.append(json.loads(content))
         if any(not outcome["ok"] for outcome in outcomes):
             answer = "; ".join(outcome["error"] for outcome in outcomes if not outcome["ok"])
         else:

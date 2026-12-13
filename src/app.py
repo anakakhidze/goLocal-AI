@@ -4,6 +4,7 @@ import os
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 from .act import act
+from .guard import allow, check_secrets
 from .llm import ModelUnavailable
 from .tools import tools_for
 
@@ -11,8 +12,11 @@ from .tools import tools_for
 def handle_turn(payload, *, llm=None):
     if not isinstance(payload, dict) or set(payload) != {"question"}:
         return 400, {"ok": False, "error": "Send only a question field; identity is never accepted in the body."}
+    caller = os.environ.get("GOLOCAL_CALLER") or None
+    if not allow(caller):
+        return 429, {"ok": False, "error": "Slow down."}
     try:
-        return 200, act(payload["question"], os.environ.get("GOLOCAL_CALLER") or None, llm=llm)
+        return 200, act(payload["question"], caller, llm=llm)
     except ValueError:
         return 400, {"ok": False, "error": "Question must contain 1 to 2000 nonblank characters."}
     except ModelUnavailable as exc:
@@ -54,4 +58,5 @@ class Handler(BaseHTTPRequestHandler):
 
 
 if __name__ == "__main__":
+    check_secrets()
     ThreadingHTTPServer(("127.0.0.1", 8000), Handler).serve_forever()

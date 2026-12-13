@@ -9,6 +9,7 @@ import time
 
 from pydantic import BaseModel, ValidationError
 
+from .guard import fence
 from .tools import Tool, ToolFailure, tools_for
 
 
@@ -129,6 +130,7 @@ def act(question: str, caller: str | None = None, *, llm=None) -> dict:
             outcome = call_tool(call, allowed, caller)
             outcomes.append(outcome)
             messages.append({"role": "tool", "tool_call_id": call.get("id", "call"),
-                             "name": call.get("name", "unknown"), "content": json.dumps(outcome, ensure_ascii=False)})
+                             "name": call.get("name", "unknown"),
+                             "content": fence(json.dumps(outcome, ensure_ascii=False))})
     return {"status": "stopped", "text": "Stopped after three model turns. No booking, purchase, save or message was made.",
             "calls": outcomes}
