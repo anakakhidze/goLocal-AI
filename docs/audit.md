@@ -1,6 +1,6 @@
 # GoLocal-AI · Safety and Evaluation Audit (Milestone 2)
 
-**Team:** TODO-HUMAN: confirm team name · **Members:** TODO-HUMAN: confirm GitHub usernames · **Repo:** https://github.com/anakakhidze/goLocal-AI · **Audited at tag:** TODO-HUMAN: no `lab9-eval-gate` tag exists; milestone branch commit `f4e90e1ece1234cb56f9f4fbfb72b3a92c2fa01a`
+**Team:** GoLocalAI · **Members:** TODO-HUMAN: https://github.com/anakakhidze   https://github.com/ninotsutskiridze30-svg   https://github.com/Archi-lee-Sun · **Repo:** https://github.com/anakakhidze/goLocal-AI · **Audited at tag:** TODO-HUMAN: no `lab9-eval-gate` tag exists; milestone branch commit `f4e90e1ece1234cb56f9f4fbfb72b3a92c2fa01a`
 
 ---
 
@@ -84,7 +84,7 @@ The flood is the clearest verified control: `handle_turn` checks the trusted lau
 **The finding:** before the fix, the local endpoint had no per-caller request limit, so repeated requests could each call the model.
 **The test:** [`tests/test_finding.py::test_local_endpoint_limits_test_a_and_never_calls_model_after_limit`](https://github.com/anakakhidze/goLocal-AI/blob/f4e90e1ece1234cb56f9f4fbfb72b3a92c2fa01a/tests/test_finding.py).
 **It fails without the fix:** test-first commit [`3448d1a3a46e93d633fbdda81e9a05098ae02be6`](https://github.com/anakakhidze/goLocal-AI/commit/3448d1a3a46e93d633fbdda81e9a05098ae02be6); local pre-fix pytest failed collection because `src.guard` did not exist. No hosted red check was run for this intermediate commit.
-**The fix:** commit [`f4e90e1ece1234cb56f9f4fbfb72b3a92c2fa01a`](https://github.com/anakakhidze/goLocal-AI/commit/f4e90e1ece1234cb56f9f4fbfb72b3a92c2fa01a) on the topic branch; `src/app.py` checks `allow(caller)` and returns 429 before `act()` when limited. PR number is TODO-HUMAN because no PR has been opened.
+**The fix:** commit [`f4e90e1ece1234cb56f9f4fbfb72b3a92c2fa01a`](https://github.com/anakakhidze/goLocal-AI/commit/f4e90e1ece1234cb56f9f4fbfb72b3a92c2fa01a) on the topic branch; `src/app.py` checks `allow(caller)` and returns 429 before `act()` when limited. PR number is #28.
 **It passes with the fix:** local full suite: `122 passed`; hosted [run 49157615630](https://github.com/anakakhidze/goLocal-AI/actions/runs/49157615630) completed successfully, including both `test` and `golden` jobs.
 
 ### B3 · Personal data
