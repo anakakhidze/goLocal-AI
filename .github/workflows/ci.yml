@@ -28,3 +28,25 @@ jobs:
         with:
           name: hw2-test-evidence
           path: tmp/hw2-junit.xml
+
+  golden:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      PYTHONDONTWRITEBYTECODE: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+          cache-dependency-path: requirements-hw2.txt
+      - run: python -m pip install -r requirements-hw2.txt
+      - name: Offline golden-set gate
+        run: python -m evals.run_golden --mode offline
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: golden-results-${{ github.run_id }}
+          path: evals/results/*.json
+          if-no-files-found: error
